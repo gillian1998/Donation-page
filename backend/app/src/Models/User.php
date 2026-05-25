@@ -17,7 +17,7 @@ class User
         $this->id = $data['id'] ?? null;
         $this->role = $data['role'] ?? '';
         $this->email = $data['email'] ?? '';
-        $this->password = $data['password'] ?? '';
+        $this->password = $data['password_hash'] ?? $data['password'] ?? '';
         $this->created_at = new DateTime($data['created_at'] ?? 'now');
     }
 }

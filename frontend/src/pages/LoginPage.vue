@@ -79,11 +79,12 @@ const handleLogin = async () => {
   error.value = "";
 
   try {
-    // TODO: make the login request (reference Postman login request)
-    // TODO: once you have the token
-    //  - use console.log() or alert() to view it
-    //  - set it in the axios instance using the setAuthToken() function
-    //  - redirect the user to the home page using `router.push('/')`
+    const response = await axios.post('/auth/login', {
+  email: email.value,
+  password: password.value
+});
+setAuthToken(response.data.token);
+router.push('/');
   } catch (err) {
     console.error("Login error:", err);
     if (err.response?.data?.message) {

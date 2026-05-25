@@ -41,7 +41,7 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-// TODO: import the custom axios instance
+import axios, { setAuthToken } from '../utils/axios.js';
 
 const loading = ref(true);
 const user = ref(null);
@@ -49,29 +49,28 @@ const error = ref("");
 
 onMounted(async () => {
   try {
-    // TODO: use the custom axios instance to make a request to the /auth/me endpoint
-    // If successful, set the user data and clear any previous errors
+    const response = await axios.get('/auth/me');
+    user.value = response.data;
+    error.value = '';
   } catch (err) {
-    // If 401, user is not authenticated (not an error)
     if (err.response?.status === 401) {
       user.value = null;
-      error.value = "";
+      error.value = '';
     } else {
-      // For other errors, display the error message
       user.value = null;
       error.value =
         err.response?.data?.message ||
         err.message ||
-        "An error occurred while checking authentication.";
+        'An error occurred while checking authentication.';
     }
   } finally {
     loading.value = false;
   }
 });
 
-// const handleLogout = () => {
-//   setAuthToken(null);
-//   user.value = null;
-//   error.value = '';
-// };
+const handleLogout = () => {
+  setAuthToken(null);
+  user.value = null;
+  error.value = '';
+};
 </script>

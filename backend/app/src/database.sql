@@ -1,54 +1,62 @@
+-- ============================================================
+-- Donation Page — Database Schema
+-- ============================================================
+
 -- Users table
 CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    id            INT(11)                 NOT NULL AUTO_INCREMENT,
+    email         VARCHAR(255)            NOT NULL,
+    password_hash VARCHAR(255)            NOT NULL,
+    role          ENUM('admin', 'user')   NULL DEFAULT 'user',
+    created_at    TIMESTAMP               NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (id),
+    UNIQUE KEY unique_email (email)
 );
 
 -- Campaigns table
 CREATE TABLE IF NOT EXISTS campaigns (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
-    description LONGTEXT,
-    goal_amount DECIMAL(10, 2) NOT NULL,
-    current_amount DECIMAL(10, 2) DEFAULT 0.00,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    id             INT(11)          NOT NULL AUTO_INCREMENT,
+    title          VARCHAR(255)     NOT NULL,
+    description    TEXT             NULL,
+    goal_amount    DECIMAL(10, 2)   NOT NULL,
+    current_amount DECIMAL(10, 2)   NULL DEFAULT 0.00,
+    is_active      TINYINT(1)       NULL DEFAULT 1,
+    created_at     TIMESTAMP        NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (id)
 );
 
 -- Donations table
 CREATE TABLE IF NOT EXISTS donations (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    campaign_id INT NOT NULL,
-    donor_name VARCHAR(255) NOT NULL,
-    donor_email VARCHAR(255) NOT NULL,
-    amount DECIMAL(10, 2) NOT NULL,
-    message LONGTEXT,
-    mollie_payment_id VARCHAR(255),
-    status VARCHAR(50) DEFAULT 'pending',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE CASCADE,
-    INDEX idx_campaign_id (campaign_id),
-    INDEX idx_status (status)
+    id                INT(11)                           NOT NULL AUTO_INCREMENT,
+    campaign_id       INT(11)                           NOT NULL,
+    donor_name        VARCHAR(255)                      NULL,
+    donor_email       VARCHAR(255)                      NULL,
+    amount            DECIMAL(10, 2)                    NOT NULL,
+    message           TEXT                              NULL,
+    mollie_payment_id VARCHAR(255)                      NULL,
+    status            ENUM('pending', 'paid', 'failed') NULL DEFAULT 'pending',
+    created_at        TIMESTAMP                         NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (id),
+    KEY fk_campaign (campaign_id),
+    CONSTRAINT fk_campaign FOREIGN KEY (campaign_id) REFERENCES campaigns (id) ON DELETE CASCADE
 );
 
--- Insert sample data
-INSERT INTO users (username, email, password) VALUES 
-('john_doe', 'john.doe@example.com', '$2y$12$ORi3QkfYriloY1EZD7RQb.owjyFidghTdPS6/4P0SwA1AJ0RRPC2C'),
-('jane_smith', 'jane.smith@example.com', '$2y$12$8RmDLT9eI7sLTjBCcManYOSQzglrca/INCZz/oOLq5hJ8hU1V3d2K');
+-- ============================================================
+-- Sample data
+-- ============================================================
 
-INSERT INTO campaigns (title, description, goal_amount, current_amount, is_active) VALUES 
-('Build a School', 'Help us build a new school in rural areas', 50000.00, 12500.00, TRUE),
-('Water Well Project', 'Provide clean water to villages', 25000.00, 8000.00, TRUE),
-('Medical Camp', 'Organize a medical camp for underprivileged', 15000.00, 5000.00, TRUE);
+-- Admin user  (password: admin123)
+INSERT INTO users (email, password_hash, role) VALUES
+('admin@donation.com', '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin');
 
-INSERT INTO donations (campaign_id, donor_name, donor_email, amount, message, status) VALUES 
-(1, 'Alice Johnson', 'alice@example.com', 500.00, 'Great initiative!', 'completed'),
-(1, 'Bob Wilson', 'bob@example.com', 1000.00, 'Happy to help', 'completed'),
-(2, 'Charlie Brown', 'charlie@example.com', 250.00, NULL, 'completed'),
-(3, 'Diana Prince', 'diana@example.com', 2000.00, 'Supporting healthcare', 'completed');
+-- Sample campaigns
+INSERT INTO campaigns (title, description, goal_amount, current_amount, is_active) VALUES
+('Help Me Graduate',  'Supporting my final year tuition and study materials.', 2000.00, 350.00, 1),
+('New Laptop Fund',   'My laptop broke — need a replacement to keep studying.',  800.00, 120.00, 1),
+('Study Abroad Trip', 'Raising funds for an exchange semester in Barcelona.',   3500.00,   0.00, 1);
+
+-- Sample donations
+INSERT INTO donations (campaign_id, donor_name, donor_email, amount, message, status) VALUES
+(1, 'Sophie van den Berg', 'sophie@example.com', 100.00, 'Good luck with your studies!', 'paid'),
+(1, 'Liam de Vries',       'liam@example.com',   250.00, 'Keep going!',                  'paid'),
+(2, 'Emma Jansen',         'emma@example.com',   120.00, 'Hope this helps!',             'paid');

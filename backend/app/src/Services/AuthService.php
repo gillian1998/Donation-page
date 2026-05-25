@@ -45,16 +45,19 @@ class AuthService implements IAuthService
         // This payload still needs an iss (issuer) and aud (audience set)
         // The payload also need a data property containing the user id, username and email
         $payload = [
-            'iss' => null, // TODO: Issuer (available in the Config class as the domain property)
-            'aud' => null, // TODO: Issuer (available in the Config class as the domain property)
-            'iat' => $now, // Issued at time
-            'nbf' => $now, // Not before
-            'exp' => $expiration, // Expiration time (24 hours from now)
-            // TODO: Add a data property containing the user id, username and email
+            'iss' => Config::$domain,
+            'aud' => Config::$domain,
+            'iat' => $now,
+            'nbf' => $now,
+            'exp' => $expiration,
+            'data' => [
+                'id'    => $user->id,
+                'email' => $user->email,
+                'role'  => $user->role,
+            ],
         ];
-        
-        // TODO: Encode and return the token using the secret key and the HS256 algorithm `self::JWT_ALGORITHM`
-        return "";
+
+        return JWT::encode($payload, Config::$secretKey, self::JWT_ALGORITHM);
     }
 
     public function validateToken(string $token): bool
@@ -81,18 +84,16 @@ class AuthService implements IAuthService
     public function getUserFromToken(string $token): ?User
     {
         try {
-            // TODO: Decode the token and return the user from the database based on the user id in the token's data property 
+            $decoded = JWT::decode($token, new Key(Config::$secretKey, self::JWT_ALGORITHM));
+
+            if (isset($decoded->data->id)) {
+                return $this->userRepository->getById($decoded->data->id);
+            }
+
             return null;
         } catch (\Exception $e) {
-            return null; // Invalid token
+            return null;
         }
-
-        // Get user by ID from the decoded token
-        // if (isset($decoded->data->id)) {
-        //     return $this->userRepository->getById($decoded->data->id);
-        // }
-
-        return null;        
     }
 
     public function register(User $user): User

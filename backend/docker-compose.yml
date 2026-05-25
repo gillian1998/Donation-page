@@ -14,6 +14,15 @@ services:
             dockerfile: PHP.Dockerfile
         volumes:
             - ./app:/app
+        environment:
+            DB_HOST: mysql
+            DB_PORT: 3306
+            DB_NAME: developmentdb
+            DB_USER: root
+            DB_PASSWORD: secret123
+            SECRET_KEY: your-secret-key-change-this-in-production
+            DOMAIN: http://localhost
+            TOKEN_EXPIRATION_HOURS: 24
     mysql:
         image: mariadb:latest
         environment:
