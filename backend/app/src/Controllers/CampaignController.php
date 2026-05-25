@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\Campaign;
+use App\Services\ICampaignService;
+use App\Services\CampaignService;
+use App\Framework\Controller;
+
+class CampaignController extends Controller
+{
+    private ICampaignService $campaignService;
+
+    public function __construct()
+    {
+        $this->campaignService = new CampaignService();
+    }
+
+    public function getAll()
+    {
+        try {
+            $campaigns = $this->campaignService->getAll();
+            return $this->sendSuccessResponse(['campaigns' => $campaigns]);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to fetch campaigns', 500);
+        }
+    }
+
+    public function getById($id)
+    {
+        try {
+            $campaign = $this->campaignService->getById($id);
+
+            if (!$campaign) {
+                return $this->sendErrorResponse('Campaign not found', 404);
+            }
+
+            return $this->sendSuccessResponse($campaign);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to fetch campaign', 500);
+        }
+    }
+
+    public function create()
+    {
+        try {
+            $data = $this->getPostData();
+
+            if (!isset($data['title']) || !isset($data['goal_amount'])) {
+                return $this->sendErrorResponse('Title and goal_amount are required', 400);
+            }
+
+            $campaign = new Campaign($data);
+            $created = $this->campaignService->create($campaign);
+
+            return $this->sendSuccessResponse($created, 201);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to create campaign', 500);
+        }
+    }
+
+    public function update($id)
+    {
+        try {
+            $campaign = $this->campaignService->getById($id);
+
+            if (!$campaign) {
+                return $this->sendErrorResponse('Campaign not found', 404);
+            }
+
+            $data = $this->getPostData();
+
+            if (isset($data['title'])) $campaign->title = $data['title'];
+            if (isset($data['description'])) $campaign->description = $data['description'];
+            if (isset($data['goal_amount'])) $campaign->goal_amount = $data['goal_amount'];
+            if (isset($data['current_amount'])) $campaign->current_amount = $data['current_amount'];
+            if (isset($data['is_active'])) $campaign->is_active = $data['is_active'];
+
+            $success = $this->campaignService->update($campaign);
+
+            if (!$success) {
+                return $this->sendErrorResponse('Failed to update campaign', 500);
+            }
+
+            return $this->sendSuccessResponse($campaign);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to update campaign', 500);
+        }
+    }
+
+    public function delete($id)
+    {
+        try {
+            $campaign = $this->campaignService->getById($id);
+
+            if (!$campaign) {
+                return $this->sendErrorResponse('Campaign not found', 404);
+            }
+
+            $success = $this->campaignService->delete($id);
+
+            if (!$success) {
+                return $this->sendErrorResponse('Failed to delete campaign', 500);
+            }
+
+            return $this->sendSuccessResponse(['message' => 'Campaign deleted successfully']);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to delete campaign', 500);
+        }
+    }
+}
