@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\Donation;
+use App\Services\IDonationService;
+use App\Services\DonationService;
+use App\Services\AuthService;
+use App\Framework\Controller;
+
+class DonationController extends Controller
+{
+    private IDonationService $donationService;
+    private AuthService $authService;
+
+    public function __construct()
+    {
+        $this->donationService = new DonationService();
+        $this->authService = new AuthService();
+    }
+
+    // GET /donations — admin only, returns all donations
+    public function getAll()
+    {
+        $this->authService->requireAdmin();
+
+        try {
+            $donations = $this->donationService->getAll();
+            return $this->sendSuccessResponse(['donations' => $donations]);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to fetch donations', 500);
+        }
+    }
+
+    // GET /campaigns/{id}/donations — public, returns donations for a campaign
+    public function getByCampaign($vars)
+    {
+        try {
+            $donations = $this->donationService->getByCampaignId((int)$vars['id']);
+            return $this->sendSuccessResponse(['donations' => $donations]);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to fetch donations', 500);
+        }
+    }
+
+    // POST /campaigns/{id}/donations — public, anyone can donate
+    public function create($vars)
+    {
+        try {
+            $data = $this->getPostData();
+
+            if (empty($data['donor_name']) || empty($data['donor_email']) || empty($data['amount'])) {
+                return $this->sendErrorResponse('donor_name, donor_email and amount are required', 400);
+            }
+
+            $donation = new Donation($data);
+            $donation->campaign_id = (int)$vars['id'];
+            $donation->status = 'paid'; // simplified — no payment provider
+
+            $created = $this->donationService->create($donation);
+            return $this->sendSuccessResponse($created, 201);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to create donation', 500);
+        }
+    }
+
+    // GET /donations/my — logged-in user sees their own donations (matched by email)
+    public function getMy()
+    {
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        $token = str_replace('Bearer ', '', $authHeader);
+
+        if (empty($token)) {
+            return $this->sendErrorResponse('Unauthorized', 401);
+        }
+
+        $user = $this->authService->getUserFromToken($token);
+
+        if (!$user) {
+            return $this->sendErrorResponse('Invalid or expired token', 401);
+        }
+
+        try {
+            $donations = $this->donationService->getByEmail($user->email);
+            return $this->sendSuccessResponse(['donations' => $donations]);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to fetch donations', 500);
+        }
+    }
+
+    // DELETE /donations/{id} — admin only
+    public function delete($vars)
+    {
+        $this->authService->requireAdmin();
+
+        try {
+            $donation = $this->donationService->getById((int)$vars['id']);
+
+            if (!$donation) {
+                return $this->sendErrorResponse('Donation not found', 404);
+            }
+
+            $success = $this->donationService->delete((int)$vars['id']);
+
+            if (!$success) {
+                return $this->sendErrorResponse('Failed to delete donation', 500);
+            }
+
+            return $this->sendSuccessResponse(['message' => 'Donation deleted successfully']);
+        } catch (\Exception $e) {
+            return $this->sendErrorResponse('Failed to delete donation', 500);
+        }
+    }
+}

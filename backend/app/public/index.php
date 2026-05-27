@@ -37,9 +37,23 @@ use function FastRoute\simpleDispatcher;
  */
 $dispatcher = simpleDispatcher(function (RouteCollector $r) {
     // Auth routes
-    $r->addRoute('POST', '/auth/login', ['App\Controllers\AuthController', 'login']);
+    $r->addRoute('POST', '/auth/login',    ['App\Controllers\AuthController', 'login']);
     $r->addRoute('POST', '/auth/register', ['App\Controllers\AuthController', 'register']);
-    $r->addRoute('GET', '/auth/me', ['App\Controllers\AuthController', 'currentUser']);
+    $r->addRoute('GET',  '/auth/me',       ['App\Controllers\AuthController', 'currentUser']);
+
+    // Campaign routes — GET is public, POST/PUT/DELETE require admin
+    $r->addRoute('GET',    '/campaigns',       ['App\Controllers\CampaignController', 'getAll']);
+    $r->addRoute('GET',    '/campaigns/{id}',  ['App\Controllers\CampaignController', 'getById']);
+    $r->addRoute('POST',   '/campaigns',       ['App\Controllers\CampaignController', 'create']);
+    $r->addRoute('PUT',    '/campaigns/{id}',  ['App\Controllers\CampaignController', 'update']);
+    $r->addRoute('DELETE', '/campaigns/{id}',  ['App\Controllers\CampaignController', 'delete']);
+
+    // Donation routes — GET donations per campaign is public, POST is public, DELETE requires admin
+    $r->addRoute('GET',    '/campaigns/{id}/donations', ['App\Controllers\DonationController', 'getByCampaign']);
+    $r->addRoute('POST',   '/campaigns/{id}/donations', ['App\Controllers\DonationController', 'create']);
+    $r->addRoute('GET',    '/donations',                ['App\Controllers\DonationController', 'getAll']);
+    $r->addRoute('GET',    '/donations/my',             ['App\Controllers\DonationController', 'getMy']);
+    $r->addRoute('DELETE', '/donations/{id}',           ['App\Controllers\DonationController', 'delete']);
 });
 
 

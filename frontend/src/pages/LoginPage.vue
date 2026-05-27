@@ -66,9 +66,11 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import axios, { setAuthToken } from "../utils/axios.js";
+import { useAuthStore } from "../stores/auth.js";
 
 const router = useRouter();
+const authStore = useAuthStore();
+
 const email = ref("");
 const password = ref("");
 const loading = ref(false);
@@ -79,19 +81,10 @@ const handleLogin = async () => {
   error.value = "";
 
   try {
-    const response = await axios.post('/auth/login', {
-  email: email.value,
-  password: password.value
-});
-setAuthToken(response.data.token);
-router.push('/');
+    await authStore.login(email.value, password.value); // store handles token + user
+    router.push("/");
   } catch (err) {
-    console.error("Login error:", err);
-    if (err.response?.data?.message) {
-      error.value = err.response.data.message;
-    } else {
-      error.value = "Login failed. Please check your credentials.";
-    }
+    error.value = "Login failed. Please check your credentials.";
   } finally {
     loading.value = false;
   }

@@ -36,6 +36,24 @@ class DonationRepository implements IDonationRepository
     }
 
     /**
+     * Get all donations by donor email (for "my donations" page)
+     * @return Donation[]
+     */
+    public function getByEmail(string $email): array
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare('SELECT * FROM ' . self::TABLE . ' WHERE donor_email = ? ORDER BY created_at DESC');
+        $stmt->execute([$email]);
+        $donations = [];
+
+        foreach ($stmt->fetchAll() as $row) {
+            $donations[] = new Donation($row);
+        }
+
+        return $donations;
+    }
+
+    /**
      * Get all donations for a specific campaign
      * @return Donation[]
      */

@@ -49,13 +49,13 @@ class UserRepository implements IUserRepository
     {
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
-            'INSERT INTO ' . self::TABLE . ' (username, email, password) VALUES (?, ?, ?)'
+            'INSERT INTO ' . self::TABLE . ' (email, password_hash, role) VALUES (?, ?, ?)'
         );
 
         $stmt->execute([
-            $user->username,
             $user->email,
-            $user->password,
+            $user->password, // already hashed by AuthService before create() is called
+            $user->role ?: 'user',
         ]);
 
         $user->id = (int)$pdo->lastInsertId();

@@ -81,6 +81,44 @@ class AuthService implements IAuthService
         }
     }
 
+    /**
+     * Checks if the current request is made by an admin.
+     * Reads the Bearer token from the Authorization header, decodes it,
+     * and verifies the role is 'admin'.
+     * Exits immediately with 401 or 403 if the check fails —
+     * so any method calling this can assume the user is an admin if execution continues.
+     */
+    public function requireAdmin(): void
+    {
+        // Get the Authorization header and strip the "Bearer " prefix
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        $token = str_replace('Bearer ', '', $authHeader);
+
+        // No token provided at all
+        if (empty($token)) {
+            http_response_code(401);
+            echo json_encode(['error' => 'Unauthorized']);
+            exit;
+        }
+
+        try {
+            // Decode and verify the JWT token
+            $decoded = JWT::decode($token, new Key(Config::$secretKey, self::JWT_ALGORITHM));
+
+            // Token is valid but the user is not an admin
+            if ($decoded->data->role !== 'admin') {
+                http_response_code(403);
+                echo json_encode(['error' => 'Forbidden']);
+                exit;
+            }
+        } catch (\Exception $e) {
+            // Token is invalid or expired
+            http_response_code(401);
+            echo json_encode(['error' => 'Unauthorized']);
+            exit;
+        }
+    }
+
     public function getUserFromToken(string $token): ?User
     {
         try {

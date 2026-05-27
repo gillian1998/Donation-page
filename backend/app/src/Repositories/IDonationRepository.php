@@ -19,6 +19,9 @@ interface IDonationRepository
      */
     public function getByCampaignId(int $campaignId): array;
 
+    /** @return Donation[] */
+    public function getByEmail(string $email): array;
+
     public function create(Donation $donation): Donation;
 
     public function update(Donation $donation): bool;

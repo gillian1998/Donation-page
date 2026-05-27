@@ -5,15 +5,19 @@ namespace App\Controllers;
 use App\Models\Campaign;
 use App\Services\ICampaignService;
 use App\Services\CampaignService;
+use App\Services\AuthService;
 use App\Framework\Controller;
 
 class CampaignController extends Controller
 {
     private ICampaignService $campaignService;
+    private AuthService $authService;
 
     public function __construct()
     {
         $this->campaignService = new CampaignService();
+        // AuthService gives us access to requireAdmin()
+        $this->authService = new AuthService();
     }
 
     public function getAll()
@@ -26,10 +30,10 @@ class CampaignController extends Controller
         }
     }
 
-    public function getById($id)
+    public function getById($vars)
     {
         try {
-            $campaign = $this->campaignService->getById($id);
+            $campaign = $this->campaignService->getById((int)$vars['id']);
 
             if (!$campaign) {
                 return $this->sendErrorResponse('Campaign not found', 404);
@@ -43,6 +47,9 @@ class CampaignController extends Controller
 
     public function create()
     {
+        // Only admins can create campaigns
+        $this->authService->requireAdmin();
+
         try {
             $data = $this->getPostData();
 
@@ -59,16 +66,19 @@ class CampaignController extends Controller
         }
     }
 
-    public function update($id)
+    public function update($vars)
     {
+        // Only admins can update campaigns
+        $this->authService->requireAdmin();
+
         try {
-            $campaign = $this->campaignService->getById($id);
+            $campaign = $this->campaignService->getById((int)$vars['id']);
 
             if (!$campaign) {
                 return $this->sendErrorResponse('Campaign not found', 404);
             }
 
-            $data = $this->getPostData();
+            $data = $this->getPostData() ?? [];
 
             if (isset($data['title'])) $campaign->title = $data['title'];
             if (isset($data['description'])) $campaign->description = $data['description'];
@@ -88,16 +98,19 @@ class CampaignController extends Controller
         }
     }
 
-    public function delete($id)
+    public function delete($vars)
     {
+        // Only admins can delete campaigns
+        $this->authService->requireAdmin();
+
         try {
-            $campaign = $this->campaignService->getById($id);
+            $campaign = $this->campaignService->getById((int)$vars['id']);
 
             if (!$campaign) {
                 return $this->sendErrorResponse('Campaign not found', 404);
             }
 
-            $success = $this->campaignService->delete($id);
+            $success = $this->campaignService->delete((int)$vars['id']);
 
             if (!$success) {
                 return $this->sendErrorResponse('Failed to delete campaign', 500);

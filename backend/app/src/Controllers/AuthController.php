@@ -53,8 +53,8 @@ class AuthController extends Controller
             $user = $this->mapPostDataToClass(User::class);
 
             // basic, partial validation for demo/testing
-            if (empty($user->email) || empty($user->password) || empty($user->username)) {
-                return $this->sendErrorResponse('Email, username, and password are required', 400);
+            if (empty($user->email) || empty($user->password)) {
+                return $this->sendErrorResponse('Email and password are required', 400);
             }
 
             $user = $this->authService->register($user);
