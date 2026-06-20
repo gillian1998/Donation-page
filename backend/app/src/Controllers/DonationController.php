@@ -19,13 +19,22 @@ class DonationController extends Controller
         $this->authService = new AuthService();
     }
 
-    // GET /donations — admin only, returns all donations
+    // GET /donations — admin only, returns all donations (optionally filtered by campaign_id)
     public function getAll()
     {
         $this->authService->requireAdmin();
 
         try {
-            $donations = $this->donationService->getAll();
+            $campaignId = $_GET['campaign_id'] ?? null;
+
+            if ($campaignId) {
+                // Filter by campaign if specified
+                $donations = $this->donationService->getByCampaignId((int)$campaignId);
+            } else {
+                // Return all donations if no filter
+                $donations = $this->donationService->getAll();
+            }
+
             return $this->sendSuccessResponse(['donations' => $donations]);
         } catch (\Exception $e) {
             return $this->sendErrorResponse('Failed to fetch donations', 500);

@@ -12,23 +12,38 @@
         <div
           v-for="campaign in campaigns"
           :key="campaign.id"
-          class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition cursor-pointer"
+          class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition cursor-pointer"
           @click="router.push('/campaigns/' + campaign.id)"
         >
-          <h2 class="text-xl font-semibold text-gray-800 mb-2">{{ campaign.title }}</h2>
-          <p class="text-gray-500 text-sm mb-4">{{ campaign.description || 'No description provided.' }}</p>
-
-          <!-- Progress bar -->
-          <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
-            <div
-              class="bg-green-500 h-3 rounded-full transition-all"
-              :style="{ width: progressPercent(campaign) + '%' }"
-            ></div>
+          <!-- Campaign Image -->
+          <div v-if="campaign.image_url" class="w-full h-40 overflow-hidden bg-gray-200">
+            <img
+              :src="campaign.image_url"
+              :alt="campaign.title"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div v-else class="w-full h-40 bg-gradient-to-br from-blue-400 to-purple-400 flex items-center justify-center">
+            <span class="text-white text-4xl">💛</span>
           </div>
 
-          <div class="flex justify-between text-sm text-gray-600">
-            <span>€{{ campaign.current_amount }} raised</span>
-            <span>Goal: €{{ campaign.goal_amount }}</span>
+          <!-- Campaign Info -->
+          <div class="p-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-2">{{ campaign.title }}</h2>
+            <p class="text-gray-500 text-sm mb-4">{{ campaign.description || 'No description provided.' }}</p>
+
+            <!-- Progress bar -->
+            <div class="w-full bg-gray-200 rounded-full h-3 mb-2">
+              <div
+                class="bg-green-500 h-3 rounded-full transition-all"
+                :style="{ width: progressPercent(campaign) + '%' }"
+              ></div>
+            </div>
+
+            <div class="flex justify-between text-sm text-gray-600">
+              <span>€{{ campaign.current_amount }} raised</span>
+              <span>Goal: €{{ campaign.goal_amount }}</span>
+            </div>
           </div>
         </div>
       </div>

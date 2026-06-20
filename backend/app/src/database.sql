@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS campaigns (
     description    TEXT             NULL,
     goal_amount    DECIMAL(10, 2)   NOT NULL,
     current_amount DECIMAL(10, 2)   NULL DEFAULT 0.00,
+    image_url      VARCHAR(500)     NULL,
     is_active      TINYINT(1)       NULL DEFAULT 1,
     created_at     TIMESTAMP        NULL DEFAULT current_timestamp(),
     PRIMARY KEY (id)
@@ -50,10 +51,10 @@ INSERT INTO users (email, password_hash, role) VALUES
 ('admin@donation.com', '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin');
 
 -- Sample campaigns
-INSERT INTO campaigns (title, description, goal_amount, current_amount, is_active) VALUES
-('Help Me Graduate',  'Supporting my final year tuition and study materials.', 2000.00, 350.00, 1),
-('New Laptop Fund',   'My laptop broke — need a replacement to keep studying.',  800.00, 120.00, 1),
-('Study Abroad Trip', 'Raising funds for an exchange semester in Barcelona.',   3500.00,   0.00, 1);
+INSERT INTO campaigns (title, description, goal_amount, current_amount, image_url, is_active) VALUES
+('Help Me Graduate',  'Supporting my final year tuition and study materials.', 2000.00, 350.00, 'https://images.unsplash.com/photo-1523050854058-7baa8b00f635?w=400&h=300&fit=crop', 1),
+('New Laptop Fund',   'My laptop broke — need a replacement to keep studying.',  800.00, 120.00, 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400&h=300&fit=crop', 1),
+('Study Abroad Trip', 'Raising funds for an exchange semester in Barcelona.',   3500.00,   0.00, 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=400&h=300&fit=crop', 1);
 
 -- Sample donations
 INSERT INTO donations (campaign_id, donor_name, donor_email, amount, message, status) VALUES

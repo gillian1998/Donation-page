@@ -17,7 +17,7 @@ services:
         environment:
             DB_HOST: mysql
             DB_PORT: 3306
-            DB_NAME: developmentdb
+            DB_NAME: donation_db
             DB_USER: root
             DB_PASSWORD: secret123
             SECRET_KEY: your-secret-key-change-this-in-production
@@ -29,8 +29,9 @@ services:
             MYSQL_ROOT_PASSWORD: 'secret123'
             MYSQL_USER: 'developer'
             MYSQL_PASSWORD: 'secret123'
-            MYSQL_DATABASE: 'developmentdb'
+            MYSQL_DATABASE: 'donation_db'
         volumes:
+            - ./mysql-init:/docker-entrypoint-initdb.d
             - mysqldata:/var/lib/mysql
         ports:
             - 3306:3306

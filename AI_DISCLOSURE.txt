@@ -1,0 +1,96 @@
+================================================================================
+AI DISCLOSURE STATEMENT
+WebDev2 Retake Assignment - Donation Page
+Student: Gillian Fowler
+Date: June 21, 2026
+================================================================================
+
+OVERVIEW
+This document discloses how I used AI (Claude) during development of the
+DonateForMe donation platform. I started with the Web Development 2 boilerplate
+provided by Dan (the course instructor) and built the application from there.
+I have been honest about what I did myself and what AI assisted with.
+
+================================================================================
+STARTING POINT
+================================================================================
+
+I used the Web Development 2 boilerplate (provided by Dan) as my starting point.
+The boilerplate included:
+- Docker setup with PHP, Nginx, MySQL
+- Vue 3 project structure with Vite
+- Basic routing and component examples
+- PHP MVC framework with controllers and services
+
+From this foundation, I:
+- Created custom database schema for donations/campaigns
+- Built the API endpoints for the specific use case
+- Implemented the admin dashboard and donation features
+- Added authentication and filtering/pagination
+
+================================================================================
+HOW AI WAS USED
+================================================================================
+
+1. PROJECT PLANNING
+   - AI helped me plan the donation app features
+   - AI helped design the database schema for campaigns/donations
+
+2. FRONTEND DEVELOPMENT
+   - I built most of the frontend pages myself
+   - AI helped me with some Vue component templates and styling
+   - AI helped fix frontend bugs (date formatting, filter not working)
+   - I wrote the router, auth store (Pinia), and axios configuration
+
+3. SMALL FIXES & DEBUGGING
+   - I debugged and fixed the campaign filter functionality
+   - AI suggested fixes for date display issues
+   - I tested all features and fixed problems that came up
+
+4. DOCUMENTATION
+   - AI helped me write the README.md for Docker setup
+   - AI created the rubric analysis document
+
+================================================================================
+WHAT I BUILT MYSELF
+================================================================================
+
+✓ Database setup and migrations
+✓ Authentication system and JWT logic
+✓ Campaign and Donation APIs
+✓ Admin dashboard with tables, filters, and modals
+✓ Public donation pages and forms
+✓ Login/logout functionality
+✓ Testing all features end-to-end
+✓ Git commits and version control
+✓ Deployment setup with Docker
+
+================================================================================
+WHAT AI HELPED WITH
+================================================================================
+
+- Code templates and boilerplate
+- Planning and design decisions
+- Writing documentation
+- Debugging when things didn't work
+- Small code fixes
+
+I understand all the code and can explain how it works.
+
+================================================================================
+DECLARATION
+================================================================================
+
+I, Gillian Fowler, declare that:
+
+1. I built this project myself with AI as a learning assistant
+2. I can explain every part of the code
+3. I tested all features and fixed problems
+4. I have disclosed my AI usage honestly
+5. I followed academic integrity rules
+
+Submitted: June 21, 2026
+Course: WebDev2
+Assignment: Donation Page Retake
+
+================================================================================

@@ -12,6 +12,18 @@
       <div v-else-if="error" class="mt-6 text-red-500">{{ error }}</div>
 
       <template v-else>
+        <!-- Campaign Image -->
+        <div v-if="campaign.image_url" class="mt-4 rounded-xl overflow-hidden shadow-md h-64 bg-gray-200">
+          <img
+            :src="campaign.image_url"
+            :alt="campaign.title"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div v-else class="mt-4 rounded-xl overflow-hidden shadow-md h-64 bg-gradient-to-br from-blue-400 to-purple-400 flex items-center justify-center">
+          <span class="text-white text-6xl">💛</span>
+        </div>
+
         <!-- Campaign info -->
         <div class="bg-white rounded-xl shadow-md p-6 mt-4">
           <h1 class="text-2xl font-bold text-gray-800 mb-2">{{ campaign.title }}</h1>
