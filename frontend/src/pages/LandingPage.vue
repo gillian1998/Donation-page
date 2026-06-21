@@ -1,8 +1,3 @@
-<!--
-  Note: This component is simplified for demonstration purposes.
-  In a production application, this would typically be broken down into smaller,
-  reusable components (e.g., Card, LoadingSpinner, UserInfo, etc.).
--->
 <template>
   <div class="min-h-screen flex items-center justify-center bg-gray-50">
     <div class="max-w-md w-full bg-white shadow-md rounded-lg p-8">

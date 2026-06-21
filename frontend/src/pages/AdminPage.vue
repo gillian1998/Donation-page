@@ -29,7 +29,7 @@
         </button>
       </div>
 
-      <!-- ========== STATS TAB ========== -->
+      <!-- STATS TAB -->
       <div v-if="activeTab === 'stats'" class="space-y-6">
         <!-- Key Metrics -->
         <div class="grid grid-cols-4 gap-4">
@@ -99,7 +99,7 @@
         </div>
       </div>
 
-      <!-- ========== CAMPAIGNS TAB ========== -->
+      <!-- CAMPAIGNS TAB -->
       <div v-if="activeTab === 'campaigns'" class="bg-white rounded-xl shadow-md p-6">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold text-gray-800">Campaigns ({{ campaigns.length }} total)</h2>
@@ -174,7 +174,7 @@
         </div>
       </div>
 
-      <!-- ========== DONATIONS TAB ========== -->
+      <!-- DONATIONS TAB -->
       <div v-if="activeTab === 'donations'" class="bg-white rounded-xl shadow-md p-6">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-2xl font-bold text-gray-800">Donations ({{ donations.length }} total)</h2>
@@ -264,7 +264,7 @@
         </div>
       </div>
 
-      <!-- ========== CAMPAIGN CREATE/EDIT MODAL ========== -->
+      <!-- CAMPAIGN CREATE/EDIT MODAL -->
       <div v-if="showCampaignModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
           <div class="flex justify-between items-center mb-4">
@@ -330,14 +330,37 @@
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-              <input
-                v-model="campaignForm.image_url"
-                type="url"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="https://images.unsplash.com/..."
-              />
-              <p class="text-xs text-gray-500 mt-1">Optional: Paste a URL to an image</p>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Campaign Image</label>
+              <div class="space-y-3">
+                <!-- Image upload from computer -->
+                <div class="flex items-center gap-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    @change="uploadImage"
+                    :disabled="uploadingImage"
+                    class="flex-1 text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-medium hover:file:bg-blue-700 file:cursor-pointer disabled:opacity-50"
+                  />
+                  <span v-if="uploadingImage" class="text-sm text-gray-500">Uploading...</span>
+                </div>
+
+                <!-- Image preview -->
+                <div v-if="campaignForm.image_url" class="border border-gray-300 rounded-lg overflow-hidden bg-gray-100 h-32">
+                  <img :src="campaignForm.image_url" alt="Preview" class="w-full h-full object-cover" @error="campaignForm.image_url = ''" />
+                </div>
+
+                <!-- Image error -->
+                <div v-if="imageError" class="text-red-600 text-sm">{{ imageError }}</div>
+
+                <!-- Manual URL input -->
+                <input
+                  v-model="campaignForm.image_url"
+                  type="url"
+                  placeholder="Or paste image URL manually"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                />
+                <p class="text-xs text-gray-500">Upload an image from your computer, or paste a URL</p>
+              </div>
             </div>
 
             <div v-if="isEditingCampaign">
@@ -409,6 +432,10 @@ const campaignForm = ref({
 })
 const editingCampaignId = ref(null)
 
+// Image upload
+const uploadingImage = ref(false)
+const imageError = ref('')
+
 // Donations
 const donations = ref([])
 const loadingDonations = ref(false)
@@ -447,7 +474,7 @@ const loadAllDonationsForStats = async () => {
   }
 }
 
-// ========== CAMPAIGNS FUNCTIONS ==========
+// CAMPAIGNS FUNCTIONS 
 
 const loadCampaigns = async () => {
   loadingCampaigns.value = true
@@ -537,7 +564,7 @@ const deleteCampaign = async (id) => {
   }
 }
 
-// ========== DONATIONS FUNCTIONS ==========
+// DONATIONS FUNCTIONS
 
 const loadDonations = async () => {
   loadingDonations.value = true
@@ -607,5 +634,30 @@ const formatDate = (dateInput) => {
   if (!dateString) return ''
   const date = new Date(dateString)
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+}
+
+// Upload a campaign image
+const uploadImage = async (event) => {
+  const file = event.target.files[0]
+  if (!file) return
+
+  uploadingImage.value = true
+  imageError.value = ''
+
+  try {
+    const formData = new FormData()
+    formData.append('image', file)
+    const response = await axios.post('/images/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    campaignForm.value.image_url = response.data.url
+  } catch (err) {
+    imageError.value = 'Failed to upload image. Use a JPG, PNG, WEBP or GIF under 5MB.'
+    console.error(err)
+  } finally {
+    uploadingImage.value = false
+    // Reset the file input so the same file can be re-selected if needed
+    event.target.value = ''
+  }
 }
 </script>

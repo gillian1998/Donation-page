@@ -46,18 +46,19 @@ CREATE TABLE IF NOT EXISTS donations (
 -- Sample data
 -- ============================================================
 
--- Admin user  (password: admin123)
+-- Demo accounts
 INSERT INTO users (email, password_hash, role) VALUES
-('admin@donation.com', '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin');
+('admin@donation.com', '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),  -- password: admin123
+('user@donation.com',  '$2b$12$zlHIX1W3z8qbJ8CNd74V6.1vIwqWmG0CsyOhg6DHY.fxyuqx2j7Ny', 'user');   -- password: user123
 
--- Sample campaigns
+-- Sample campaigns (demonstration data for a general donation platform)
 INSERT INTO campaigns (title, description, goal_amount, current_amount, image_url, is_active) VALUES
-('Help Me Graduate',  'Supporting my final year tuition and study materials.', 2000.00, 350.00, 'https://images.unsplash.com/photo-1523050854058-7baa8b00f635?w=400&h=300&fit=crop', 1),
-('New Laptop Fund',   'My laptop broke — need a replacement to keep studying.',  800.00, 120.00, 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400&h=300&fit=crop', 1),
-('Study Abroad Trip', 'Raising funds for an exchange semester in Barcelona.',   3500.00,   0.00, 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=400&h=300&fit=crop', 1);
+('Emergency Relief Fund', 'Provide emergency aid to communities affected by natural disasters.',  10000.00, 8750.00, 'http://localhost/uploads/Emergency%20Relief%20Fund.jpeg', 1),
+('Education Initiative',  'Support school supplies and scholarships for underprivileged children.', 5000.00, 4200.00, 'http://localhost/uploads/Education%20Initiative.jpeg', 1),
+('Water & Sanitation',    'Build wells and provide clean drinking water to communities in need.',   8000.00, 6500.00, 'http://localhost/uploads/Water%20%26%20Sanitation.jpeg', 1);
 
 -- Sample donations
 INSERT INTO donations (campaign_id, donor_name, donor_email, amount, message, status) VALUES
-(1, 'Sophie van den Berg', 'sophie@example.com', 100.00, 'Good luck with your studies!', 'paid'),
-(1, 'Liam de Vries',       'liam@example.com',   250.00, 'Keep going!',                  'paid'),
-(2, 'Emma Jansen',         'emma@example.com',   120.00, 'Hope this helps!',             'paid');
+(1, 'Sophie van den Berg', 'sophie@example.com', 100.00, 'Happy to help!',     'paid'),
+(1, 'Liam de Vries',       'liam@example.com',   250.00, 'Great cause.',       'paid'),
+(2, 'Emma Jansen',         'emma@example.com',   120.00, 'Education matters.', 'paid');

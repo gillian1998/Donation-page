@@ -1,9 +1,14 @@
-# DonateForMe — Personal Fundraising Platform
+# DonateForMe — Donation Platform (Demonstration)
 
-A full-stack donation app where visitors browse campaigns and donate, admins manage campaigns and donations.
+A full-stack donation app where visitors browse campaigns and donate, and admins manage campaigns and donations.
 
 **Tech:** Vue 3 · Pinia · Tailwind · PHP · MySQL · Docker  
 **Assignment:** WebDev2 Retake (Inholland)
+
+> **Scope:** This is a demonstration project built for the WebDev2 assignment. Donations are
+> recorded but not actually charged, in a fully finished version the donation flow would integrate
+> the **Mollie** payment API (create a payment, then confirm the donation via Mollie's webhook).
+> The database already includes a `mollie_payment_id` field for this purpose.
 
 ---
 
@@ -13,9 +18,9 @@ A full-stack donation app where visitors browse campaigns and donate, admins man
 - Email: `admin@donation.com`
 - Password: `admin123`
 
-**Demo User Account:**
+**User Account:**
 - Email: `user@donation.com`
-- Password: `admin123`
+- Password: `user123`
 
 ---
 
@@ -51,6 +56,12 @@ npm run dev
 - Browse campaigns
 - View campaign progress
 - Donate with name, email, amount, message
+
+**Public (with login):**
+- Browse campaigns
+- View campaign progress
+- View campaigns you donated to
+- Donate user info
 
 **Admin (login required):**
 - Create, edit, delete campaigns
@@ -106,4 +117,3 @@ Database auto-initializes with sample data on first docker-compose up.
 
 ---
 
-**Last Updated:** June 2026

@@ -54,6 +54,9 @@ $dispatcher = simpleDispatcher(function (RouteCollector $r) {
     $r->addRoute('GET',    '/donations',                ['App\Controllers\DonationController', 'getAll']);
     $r->addRoute('GET',    '/donations/my',             ['App\Controllers\DonationController', 'getMy']);
     $r->addRoute('DELETE', '/donations/{id}',           ['App\Controllers\DonationController', 'delete']);
+
+    // Image upload route — upload a campaign image from the admin's computer
+    $r->addRoute('POST',   '/images/upload',            ['App\Controllers\ImageController', 'upload']);
 });
 
 

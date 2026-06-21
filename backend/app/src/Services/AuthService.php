@@ -23,37 +23,28 @@ class AuthService implements IAuthService
 
     public function authenticate(string $email, string $password): ?User
     {
-        error_log("AuthService::authenticate - Looking up user: $email");
         $user = $this->userRepository->getByEmail($email);
 
+        // No account with this email
         if (!$user) {
-            error_log("AuthService::authenticate - User not found for email: $email");
             return null;
         }
 
-        $hashLength = strlen($user->password);
-        error_log("AuthService::authenticate - User found. Hash length: $hashLength. Hash: " . substr($user->password, 0, 20) . "...");
-
-        // Verify password against hash
-        $isValid = password_verify($password, $user->password);
-        error_log("AuthService::authenticate - password_verify result: " . ($isValid ? 'true' : 'false'));
-
-        if (!$isValid) {
-            error_log("AuthService::authenticate - Password verification failed for: $email. Hash length was: $hashLength");
+        // Verify the supplied password against the stored hash
+        if (!password_verify($password, $user->password)) {
             return null;
         }
 
-        error_log("AuthService::authenticate - Authentication successful for: $email");
         return $user;
     }
 
     public function generateToken(User $user): string
     {
         $now = time();
-        $expiration = $now + (Config::$tokenExpirationHours * 3600); // Convert hours to seconds
-        
-        // This payload still needs an iss (issuer) and aud (audience set)
-        // The payload also need a data property containing the user id, username and email
+        $expiration = $now + (Config::$tokenExpirationHours * 3600);
+
+        // Standard JWT claims (issuer, audience, issued-at, not-before, expiry)
+        // plus a data block carrying the user's id, email and role.
         $payload = [
             'iss' => Config::$domain,
             'aud' => Config::$domain,

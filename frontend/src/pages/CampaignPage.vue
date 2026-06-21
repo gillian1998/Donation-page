@@ -65,7 +65,15 @@
             @click="router.push('/campaigns/' + campaign.id)"
           >
             <!-- Campaign Image -->
-            <div class="w-full h-48 bg-gradient-to-br from-blue-400 to-purple-400 flex items-center justify-center hover:from-blue-500 hover:to-purple-500 transition-all">
+            <div v-if="campaign.image_url" class="w-full h-48 bg-gray-200 overflow-hidden">
+              <img
+                :src="campaign.image_url"
+                :alt="campaign.title"
+                class="w-full h-full object-cover"
+                @error="campaign.image_url = ''"
+              />
+            </div>
+            <div v-else class="w-full h-48 bg-gradient-to-br from-blue-400 to-purple-400 flex items-center justify-center hover:from-blue-500 hover:to-purple-500 transition-all">
               <span class="text-white text-5xl">💛</span>
             </div>
 

@@ -1,93 +1,13 @@
-================================================================================
-AI DISCLOSURE STATEMENT
-WebDev2 Retake Assignment - Donation Page
-Student: Gillian Fowler
-Date: June 21, 2026
-================================================================================
+AI Disclosure — DonateForMe (WebDev2 Retake)
 
-OVERVIEW
-This document discloses how I used AI during development of the DonateForMe donation platform. I started with the Web Development 2 boilerplate
-provided by Dan (the course instructor) and built the application from there.
-I have been honest about what I did myself and what AI assisted with.
+Gillian Fowler — June 2026
 
-================================================================================
-STARTING POINT
-================================================================================
+I began with Dan’s WebDev2 boilerplate, which included a Docker setup with PHP, Nginx and MySQL, a Vue 3 project and a PHP MVC structure. From this foundation, I designed the database for campaigns and donations, developed the API for the intended use case and created the admin dashboard and public donation pages.
 
-I used the Web Development 2 boilerplate (provided by Dan) as my starting point.
-The boilerplate included:
-- Docker setup with PHP, Nginx, MySQL
-- Vue 3 project structure with Vite
-- Basic routing and component examples
-- PHP MVC framework with controllers and services
+Throughout the project, I utilised AI as a helpful tool, akin to using a tutor or search engine. It proved particularly useful for overcoming bugs, troubleshooting campaign filters, formatting dates and resolving image display issues. Additionally, it suggested Vue and Tailwind snippets when I had a general idea but lacked the precise syntax. I also employed it to draft the initial script for populating the database and discussing design choices.
 
-From this foundation, I:
-- Created custom database schema for donations/campaigns
-- Built the API endpoints for the specific use case
-- Implemented the admin dashboard and donation features
-- Added authentication and filtering/pagination
+The core components of the app I developed and implemented myself include the campaign and donation REST endpoints, JWT authentication and role checks, Pinia auth store, axios configuration, router and navigation guard, and admin screens. Whenever AI suggested code, I ensured I comprehended it before incorporating it into the project. I also revised any sections that didn’t align with the overall app structure.
 
-================================================================================
-HOW AI WAS USED
-================================================================================
+Please note that this is a demonstration project, so donations are recorded but not actually charged. A completed project would integrate the Mollie payment API (the database already has a mollie_payment_id field for this purpose. I intended to complete this but felt it was beyond the scope of the project).
 
-1. PROJECT PLANNING
-   - AI helped me plan the donation app features
-   - AI helped design the database schema for campaigns/donations
-
-2. FRONTEND DEVELOPMENT
-   - I built most of the frontend pages myself
-   - AI helped me with some Vue component templates and styling
-   - AI helped fix frontend bugs (date formatting, filter not working)
-   - I wrote the router, auth store (Pinia), and axios configuration
-
-3. SMALL FIXES & DEBUGGING
-   - I debugged and fixed the campaign filter functionality
-   - AI suggested fixes for date display issues
-   - I tested all features and fixed problems that came up
-
-4. DOCUMENTATION
-   - AI helped me write the README.md for Docker setup
-   - AI created the rubric analysis document
-
-================================================================================
-WHAT I BUILT MYSELF
-================================================================================
-
-✓ Database setup and migrations
-✓ Authentication system and JWT logic
-✓ Campaign and Donation APIs
-✓ Admin dashboard with tables, filters, and modals
-✓ Public donation pages and forms
-✓ Login/logout functionality
-✓ Testing all features end-to-end
-✓ Git commits and version control
-✓ Deployment setup with Docker
-
-================================================================================
-WHAT AI HELPED WITH
-================================================================================
-
-- Code templates and boilerplate
-- Planning and design decisions
-- Writing documentation
-- Debugging when things didn't work
-- Small code fixes
-
-I understand all the code and can explain how it works.
-
-================================================================================
-DECLARATION
-================================================================================
-
-I, Gillian Fowler, declare that:
-
-1. I built this project myself with AI as a learning assistant
-2. I can explain every part of the code
-3. I tested all features and fixed problems
-4. I have disclosed my AI usage honestly
-5. I followed academic integrity rules
-
-Submitted: June 21, 2026
-Course: WebDev2
-================================================================================
+I approached AI as a learning assistant rather than a replacement for my own work and personally tested every feature.

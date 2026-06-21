@@ -61,7 +61,9 @@ class DonationController extends Controller
 
             $donation = new Donation($data);
             $donation->campaign_id = (int)$vars['id'];
-            $donation->status = 'paid'; // simplified — no payment provider
+            // Demo project: donations are marked paid directly. In a full implementation
+            // this is where a Mollie payment would be created and the status set from its webhook.
+            $donation->status = 'paid';
 
             $created = $this->donationService->create($donation);
             return $this->sendSuccessResponse($created, 201);
