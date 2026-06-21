@@ -40,23 +40,23 @@ INSERT INTO users (email, password_hash, role) VALUES
 
 -- Insert sample campaigns
 INSERT INTO campaigns (title, description, goal_amount, current_amount, image_url) VALUES
-('Emergency Relief Fund', 'Help us provide emergency aid to those in need during natural disasters and crises. Your donation can save lives.', 10000, 8750, 'https://source.unsplash.com/400x250/?disaster,relief'),
-('Education Initiative', 'Support education programs for underprivileged children. We provide school supplies and scholarships.', 5000, 4200, 'https://source.unsplash.com/400x250/?education,students'),
-('Health & Wellness', 'Fund medical facilities in rural areas. Help us build clinics and provide healthcare services.', 15000, 12450, 'https://source.unsplash.com/400x250/?healthcare,hospital'),
-('Environment Protection', 'Help us plant trees and protect our planet. Join our reforestation campaign.', 3000, 2100, 'https://source.unsplash.com/400x250/?environment,trees'),
-('Water & Sanitation', 'Provide clean drinking water to communities in need. Every dollar helps us build wells.', 8000, 6500, 'https://source.unsplash.com/400x250/?water,clean'),
-('Food Security', 'Combat hunger in our communities. We distribute food packages and support local farmers.', 7500, 5900, 'https://source.unsplash.com/400x250/?food,nutrition'),
-('Animal Welfare', 'Protect and care for abandoned animals. Your donation helps us run shelters.', 4500, 3200, 'https://source.unsplash.com/400x250/?animals,pets'),
-('Women Empowerment', 'Support programs that empower women through job training and financial independence.', 6000, 4800, 'https://source.unsplash.com/400x250/?women,empowerment'),
-('Mental Health Support', 'Provide mental health counseling and support services to those struggling with anxiety and depression.', 5500, 3300, 'https://source.unsplash.com/400x250/?mental,health'),
-('Community Centers', 'Build safe spaces for youth to learn, grow, and develop life skills in underserved neighborhoods.', 12000, 7650, 'https://source.unsplash.com/400x250/?community,center'),
-('Clean Energy Initiative', 'Transition to renewable energy and reduce carbon footprint in developing regions.', 20000, 14500, 'https://source.unsplash.com/400x250/?renewable,energy'),
-('Elderly Care Program', 'Support elderly populations with healthcare, nutrition, and companionship services.', 4200, 2890, 'https://source.unsplash.com/400x250/?elderly,care'),
-('Children\'s Literacy', 'Establish libraries and reading programs to improve literacy rates among children.', 6800, 5120, 'https://source.unsplash.com/400x250/?books,reading'),
-('Disaster Preparedness', 'Train communities and provide emergency supplies to prepare for natural disasters.', 9000, 6750, 'https://source.unsplash.com/400x250/?disaster,preparation'),
-('Refugee Support', 'Provide shelter, food, and legal assistance to refugees fleeing conflict zones.', 11000, 8250, 'https://source.unsplash.com/400x250/?refugee,help'),
-('Disability Services', 'Create employment and training opportunities for people with disabilities.', 7200, 5040, 'https://source.unsplash.com/400x250/?disability,inclusion'),
-('Affordable Housing', 'Build and renovate affordable housing for low-income families and homeless individuals.', 25000, 18750, 'https://source.unsplash.com/400x250/?housing,home');
+('Emergency Relief Fund', 'Help us provide emergency aid to those in need during natural disasters and crises. Your donation can save lives.', 10000, 8750, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=disaster,relief'),
+('Education Initiative', 'Support education programs for underprivileged children. We provide school supplies and scholarships.', 5000, 4200, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=education,students'),
+('Health & Wellness', 'Fund medical facilities in rural areas. Help us build clinics and provide healthcare services.', 15000, 12450, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=healthcare,hospital'),
+('Environment Protection', 'Help us plant trees and protect our planet. Join our reforestation campaign.', 3000, 2100, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=environment,trees'),
+('Water & Sanitation', 'Provide clean drinking water to communities in need. Every dollar helps us build wells.', 8000, 6500, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=water,clean'),
+('Food Security', 'Combat hunger in our communities. We distribute food packages and support local farmers.', 7500, 5900, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=food,nutrition'),
+('Animal Welfare', 'Protect and care for abandoned animals. Your donation helps us run shelters.', 4500, 3200, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=animals,pets'),
+('Women Empowerment', 'Support programs that empower women through job training and financial independence.', 6000, 4800, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=women,empowerment'),
+('Mental Health Support', 'Provide mental health counseling and support services to those struggling with anxiety and depression.', 5500, 3300, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=mental,health'),
+('Community Centers', 'Build safe spaces for youth to learn, grow, and develop life skills in underserved neighborhoods.', 12000, 7650, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=community,center'),
+('Clean Energy Initiative', 'Transition to renewable energy and reduce carbon footprint in developing regions.', 20000, 14500, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=renewable,energy'),
+('Elderly Care Program', 'Support elderly populations with healthcare, nutrition, and companionship services.', 4200, 2890, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=elderly,care'),
+('Children\'s Literacy', 'Establish libraries and reading programs to improve literacy rates among children.', 6800, 5120, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=books,reading'),
+('Disaster Preparedness', 'Train communities and provide emergency supplies to prepare for natural disasters.', 9000, 6750, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=disaster,preparation'),
+('Refugee Support', 'Provide shelter, food, and legal assistance to refugees fleeing conflict zones.', 11000, 8250, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=refugee,help'),
+('Disability Services', 'Create employment and training opportunities for people with disabilities.', 7200, 5040, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=disability,inclusion'),
+('Affordable Housing', 'Build and renovate affordable housing for low-income families and homeless individuals.', 25000, 18750, 'https://via.placeholder.com/400x250/3b82f6/ffffff?text=housing,home');
 
 -- Insert 80+ sample donations
 INSERT INTO donations (campaign_id, donor_name, donor_email, amount, message, status) VALUES

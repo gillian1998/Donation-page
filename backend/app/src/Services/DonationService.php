@@ -48,23 +48,21 @@ class DonationService implements IDonationService
 
     public function create(Donation $donation): Donation
     {
-        // Create the donation
+        // Save the donation to database
         $created = $this->repository->create($donation);
 
-        // Update the campaign's current_amount
+        // After a successful donation, add the amount to the campaign's total
+        // This keeps the campaign's current_amount in sync with donations received
         try {
             $campaign = $this->campaignRepository->getById($donation->campaign_id);
             if ($campaign) {
-                error_log("DonationService: Before update - campaign_id: " . $campaign->id . ", current: " . $campaign->current_amount . ", adding: " . $donation->amount);
+                // Increment campaign total by donation amount
                 $campaign->current_amount += (float)$donation->amount;
-                error_log("DonationService: After calculation - new amount: " . $campaign->current_amount);
-
-                $success = $this->campaignRepository->update($campaign);
-                error_log("DonationService: Update result: " . ($success ? 'success' : 'failed'));
+                $this->campaignRepository->update($campaign);
             }
         } catch (\Exception $e) {
-            error_log("ERROR: Failed to update campaign amount: " . $e->getMessage());
-            error_log("Stack trace: " . $e->getTraceAsString());
+            // Log error but don't fail the donation - it's already saved
+            error_log("DonationService: Failed to update campaign total - " . $e->getMessage());
         }
 
         return $created;

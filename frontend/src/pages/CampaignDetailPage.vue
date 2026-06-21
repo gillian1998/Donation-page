@@ -123,11 +123,12 @@ const submitting = ref(false)
 const formError = ref('')
 const formSuccess = ref('')
 
-const isLoggedIn = computed(() => authStore.isLoggedIn)
+const isLoggedIn = computed(() => authStore.isLoggedIn())
 const userEmail = computed(() => authStore.user?.email || '')
 
 onMounted(async () => {
   try {
+    // Load campaign details and existing donations in parallel
     const [campaignRes, donationsRes] = await Promise.all([
       axios.get(`/campaigns/${campaignId}`),
       axios.get(`/campaigns/${campaignId}/donations`)
@@ -135,10 +136,11 @@ onMounted(async () => {
     campaign.value = campaignRes.data
     donations.value = donationsRes.data.donations
 
-    // Pre-fill form if user is logged in
+    // If user is logged in, automatically fill their email and name in donation form
+    // This improves UX by skipping the need to re-enter contact info
     if (isLoggedIn.value && authStore.user) {
       form.value.donor_email = authStore.user.email
-      form.value.donor_name = authStore.user.email.split('@')[0] // Use email prefix as placeholder
+      form.value.donor_name = authStore.user.email.split('@')[0]
     }
   } catch (err) {
     error.value = 'Failed to load campaign.'

@@ -27,19 +27,21 @@ class CampaignRepository implements ICampaignRepository
 
     /**
      * Get paginated campaigns (only active ones for public view)
+     * Filters out inactive campaigns so only live campaigns appear to donors
      */
     public function getAllPaginated(int $page = 1, int $limit = 10): array
     {
         $pdo = Database::connect();
 
-        // Get total count (only active)
+        // Count total active campaigns (for pagination metadata)
         $countStmt = $pdo->query('SELECT COUNT(*) as total FROM ' . self::TABLE . ' WHERE is_active = 1');
         $total = $countStmt->fetch()['total'];
 
-        // Calculate offset
+        // Calculate database OFFSET based on page number
+        // Example: page 2 with limit 10 = offset 10 (skip first 10 rows)
         $offset = ($page - 1) * $limit;
 
-        // Get paginated results (only active)
+        // Fetch active campaigns only, sorted by newest first, with limit and offset
         $stmt = $pdo->query('SELECT * FROM ' . self::TABLE . ' WHERE is_active = 1 ORDER BY created_at DESC LIMIT ' . $limit . ' OFFSET ' . $offset);
         $campaigns = [];
 
@@ -47,6 +49,7 @@ class CampaignRepository implements ICampaignRepository
             $campaigns[] = new Campaign($row);
         }
 
+        // Return data with pagination metadata for frontend to build page controls
         return [
             'data' => $campaigns,
             'pagination' => [

@@ -6,8 +6,7 @@ Date: June 21, 2026
 ================================================================================
 
 OVERVIEW
-This document discloses how I used AI (Claude) during development of the
-DonateForMe donation platform. I started with the Web Development 2 boilerplate
+This document discloses how I used AI during development of the DonateForMe donation platform. I started with the Web Development 2 boilerplate
 provided by Dan (the course instructor) and built the application from there.
 I have been honest about what I did myself and what AI assisted with.
 
@@ -91,6 +90,4 @@ I, Gillian Fowler, declare that:
 
 Submitted: June 21, 2026
 Course: WebDev2
-Assignment: Donation Page Retake
-
 ================================================================================
