@@ -11,7 +11,7 @@
           :class="{ 'border-b-2 border-blue-600 text-blue-600': activeTab === 'stats' }"
           class="px-6 py-3 font-medium text-gray-600 hover:text-blue-600 transition"
         >
-          📊 Overview
+          Overview
         </button>
         <button
           @click="activeTab = 'campaigns'"
@@ -350,9 +350,6 @@
                 <span class="text-sm text-gray-700">Active Campaign</span>
               </label>
               <p class="text-xs text-gray-500 mt-1">Uncheck to hide this campaign from public view</p>
-            </div>
-            <div v-else class="bg-blue-50 border border-blue-200 text-blue-700 px-3 py-2 rounded-lg text-sm">
-              ✓ New campaigns start as active
             </div>
 
             <div v-if="campaignFormError" class="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
