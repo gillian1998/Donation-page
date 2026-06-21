@@ -52,7 +52,7 @@ INSERT INTO campaigns (title, description, goal_amount, current_amount, image_ur
 ('Community Centers', 'Build safe spaces for youth to learn, grow, and develop life skills in underserved neighborhoods.', 12000, 7650, 'http://localhost/uploads/Community%20Centers.jpeg'),
 ('Clean Energy Initiative', 'Transition to renewable energy and reduce carbon footprint in developing regions.', 20000, 14500, 'http://localhost/uploads/Clean%20Energy%20Initiative.jpeg'),
 ('Elderly Care Program', 'Support elderly populations with healthcare, nutrition, and companionship services.', 4200, 2890, 'http://localhost/uploads/Elderly%20Care%20Program.jpeg'),
-('Children\'s Literacy', 'Establish libraries and reading programs to improve literacy rates among children.', 6800, 5120, 'http://localhost/uploads/Children%27s%20Literacy.jpeg'),
+('Literacy For Children', 'Establish libraries and reading programs to improve literacy rates among children.', 6800, 5120, 'http://localhost/uploads/Children%27s%20Literacy.jpeg'),
 ('Disaster Preparedness', 'Train communities and provide emergency supplies to prepare for natural disasters.', 9000, 6750, 'http://localhost/uploads/Disaster%20Preparedness.jpeg'),
 ('Refugee Support', 'Provide shelter, food, and legal assistance to refugees fleeing conflict zones.', 11000, 8250, 'http://localhost/uploads/Refugee%20Support.jpeg'),
 ('Disability Services', 'Create employment and training opportunities for people with disabilities.', 7200, 5040, 'http://localhost/uploads/Disability%20Services.jpeg'),
