@@ -11,6 +11,8 @@ interface ICampaignRepository
      */
     public function getAll(): array;
 
+    public function getAllPaginated(int $page = 1, int $limit = 10, bool $includeInactive = false, ?string $search = null): array;
+
     public function getById(int $id): ?Campaign;
 
     public function create(Campaign $campaign): Campaign;

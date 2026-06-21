@@ -6,13 +6,13 @@ A full-stack donation app where visitors browse campaigns and donate, and admins
 **Assignment:** WebDev2 Retake (Inholland)
 
 > **Scope:** This is a demonstration project built for the WebDev2 assignment. Donations are
-> recorded but not actually charged, in a fully finished version the donation flow would integrate
+> recorded but not actually charged, in a finished version the donation flow would integrate
 > the **Mollie** payment API (create a payment, then confirm the donation via Mollie's webhook).
 > The database already includes a `mollie_payment_id` field for this purpose.
 
 ---
 
-## 🔑 Login Credentials
+##  Login Credentials
 
 **Admin Account:**
 - Email: `admin@donation.com`
@@ -24,7 +24,7 @@ A full-stack donation app where visitors browse campaigns and donate, and admins
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 **Requirements:** Docker, Node.js 20+
 
@@ -50,7 +50,7 @@ npm run dev
 
 ---
 
-## ✨ Features
+##  Features
 
 **Public (no login):**
 - Browse campaigns
@@ -70,7 +70,7 @@ npm run dev
 
 ---
 
-## 🔌 API Endpoints
+##  API Endpoints
 
 ```
 GET    /campaigns              List campaigns (public)
@@ -86,7 +86,7 @@ POST   /auth/login             Login
 
 ---
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```
 backend/        PHP API, MySQL, Docker
@@ -98,7 +98,7 @@ frontend/       Vue 3, Pinia, Router, Tailwind
 
 ---
 
-## 🔐 Security
+## Security
 
 - JWT authentication for admin endpoints
 - Role-based access control (admin/user)
@@ -107,13 +107,30 @@ frontend/       Vue 3, Pinia, Router, Tailwind
 
 ---
 
-## 📚 Database
+## Database
 
 - **campaigns:** id, title, description, goal_amount, current_amount, image_url
 - **donations:** id, campaign_id, donor_name, donor_email, amount, message, status
 - **users:** id, email, password_hash, role
 
 Database auto-initializes with sample data on first docker-compose up.
+
+---
+
+## How this project meets the assessment criteria
+
+A short substantiation of how the application addresses each rubric, with pointers to the code.
+
+> **Context:** I am retaking this course from a few years ago. The course and the end assignment have changed since I originally took it, and I did not submit a separate written use-case proposal up front. This README (together with `AI_DISCLOSURE.txt`) therefore describes the use case and approach in writing instead.
+
+- **Required functionality** — Authentic use case (a donation platform) extended beyond the lectures with image upload, server-side search, pagination, and role-based dashboards. AI disclosure in `AI_DISCLOSURE.txt`.
+- **CSS** — **Tailwind** throughout for a consistent look; responsive navbar (hamburger on mobile), campaign grid (1→3 columns), and horizontally scrolling admin tables.
+- **Frontend architecture** — Vue 3 components, **vue-router** with a guard protecting `/admin`, and **Pinia** state (`stores/auth.js`) holding the user/JWT and restoring the session on refresh.
+- **RESTful API** — Resource routes (`/campaigns`, `/campaigns/{id}`, `/campaigns/{id}/donations`) with full GET/POST/PUT/DELETE; POST returns the new object + `id` (201); GET supports filtering (`search`, `campaign_id`) and pagination; consistent JSON errors.
+- **Authentication** — **JWT** issued on login and sent via an axios interceptor; two roles enforced in the backend (`requireAdmin()` / `isAdmin()` in `Services/AuthService.php`).
+- **Backend architecture** — MVC layering (Controller → Service → Repository → Model) against interfaces, **FastRoute**, PSR-4 namespaces + Composer autoloading, on Docker.
+
+> Scope: donations are recorded but not charged — a full version would integrate the Mollie payment API (the `donations` table already has a `mollie_payment_id` field).
 
 ---
 

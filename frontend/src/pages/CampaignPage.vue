@@ -113,7 +113,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from '../utils/axios.js'
 
@@ -124,17 +124,32 @@ const error = ref('')
 const searchQuery = ref('')
 const sortBy = ref('newest')
 
-// Fetch all campaigns from the backend on page load
-onMounted(async () => {
+let searchDebounce = null
+
+// Fetch campaigns from the backend, optionally filtered by a server-side search term
+const fetchCampaigns = async (search = '') => {
+  loading.value = true
+  error.value = ''
   try {
-    const response = await axios.get('/campaigns?page=1&limit=100')
+    const params = new URLSearchParams({ page: '1', limit: '100' })
+    if (search.trim()) params.set('search', search.trim())
+    const response = await axios.get('/campaigns?' + params.toString())
     // Handle both old and new response formats
-    campaigns.value = response.data.data || response.data.campaigns
+    campaigns.value = response.data.data || response.data.campaigns || []
   } catch (err) {
     error.value = 'Failed to load campaigns.'
   } finally {
     loading.value = false
   }
+}
+
+onMounted(() => fetchCampaigns())
+
+// Re-query the backend (debounced) when the search box changes, so search works
+// across all campaigns rather than only the ones already loaded on the page.
+watch(searchQuery, (q) => {
+  clearTimeout(searchDebounce)
+  searchDebounce = setTimeout(() => fetchCampaigns(q), 300)
 })
 
 // Calculate percentage for the progress bar, capped at 100%

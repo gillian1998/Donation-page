@@ -120,6 +120,28 @@ class AuthService implements IAuthService
         }
     }
 
+    /**
+     * Non-blocking admin check. Returns true only if a valid admin token is present,
+     * false otherwise. Unlike requireAdmin() this never exits, so it can be used to
+     * conditionally widen a response (e.g. let admins see inactive campaigns).
+     */
+    public function isAdmin(): bool
+    {
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        $token = str_replace('Bearer ', '', $authHeader);
+
+        if (empty($token)) {
+            return false;
+        }
+
+        try {
+            $decoded = JWT::decode($token, new Key(Config::$secretKey, self::JWT_ALGORITHM));
+            return (($decoded->data->role ?? null) === 'admin');
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
     public function getUserFromToken(string $token): ?User
     {
         try {

@@ -59,6 +59,11 @@ class DonationController extends Controller
                 return $this->sendErrorResponse('donor_name, donor_email and amount are required', 400);
             }
 
+            // Reject zero or negative amounts (and non-numeric values)
+            if (!is_numeric($data['amount']) || (float)$data['amount'] <= 0) {
+                return $this->sendErrorResponse('amount must be a positive number', 400);
+            }
+
             $donation = new Donation($data);
             $donation->campaign_id = (int)$vars['id'];
             // Demo project: donations are marked paid directly. In a full implementation

@@ -480,7 +480,8 @@ const loadCampaigns = async () => {
   loadingCampaigns.value = true
   campaignError.value = ''
   try {
-    const response = await axios.get('/campaigns?page=1&limit=100')
+    // include_inactive=true so admins can see and manage inactive campaigns too
+    const response = await axios.get('/campaigns?page=1&limit=100&include_inactive=true')
     // Handle both old and new response formats
     campaigns.value = response.data.data || response.data.campaigns || []
   } catch (error) {
@@ -516,7 +517,7 @@ const openEditCampaignModal = (campaign) => {
     goal_amount: campaign.goal_amount,
     current_amount: campaign.current_amount || 0,
     image_url: campaign.image_url || '',
-    is_active: campaign.is_active || true,
+    is_active: campaign.is_active ?? true,
   }
   campaignFormError.value = ''
   campaignFormSuccess.value = ''

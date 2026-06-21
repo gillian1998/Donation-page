@@ -26,36 +26,56 @@ class CampaignRepository implements ICampaignRepository
     }
 
     /**
-     * Get paginated campaigns (only active ones for public view)
-     * Filters out inactive campaigns so only live campaigns appear to donors
+     * Get paginated campaigns.
+     * By default only active campaigns are returned (public view); admins can pass
+     * $includeInactive = true to also see inactive ones. An optional $search term
+     * filters by title or description.
      */
-    public function getAllPaginated(int $page = 1, int $limit = 10): array
+    public function getAllPaginated(int $page = 1, int $limit = 10, bool $includeInactive = false, ?string $search = null): array
     {
         $pdo = Database::connect();
 
-        // Count total active campaigns (for pagination metadata)
-        $countStmt = $pdo->query('SELECT COUNT(*) as total FROM ' . self::TABLE . ' WHERE is_active = 1');
-        $total = $countStmt->fetch()['total'];
+        // Build the WHERE clause dynamically from the active filter and optional search
+        $conditions = [];
+        $params = [];
 
-        // Calculate database OFFSET based on page number
-        // Example: page 2 with limit 10 = offset 10 (skip first 10 rows)
+        if (!$includeInactive) {
+            $conditions[] = 'is_active = 1';
+        }
+        if ($search !== null && $search !== '') {
+            // Two distinct placeholders: native prepared statements don't allow
+            // reusing the same named placeholder twice in one query.
+            $conditions[] = '(title LIKE :searchTitle OR description LIKE :searchDesc)';
+            $params[':searchTitle'] = '%' . $search . '%';
+            $params[':searchDesc'] = '%' . $search . '%';
+        }
+        $whereSql = $conditions ? (' WHERE ' . implode(' AND ', $conditions)) : '';
+
+        // Count total matching rows (for pagination metadata)
+        $countStmt = $pdo->prepare('SELECT COUNT(*) as total FROM ' . self::TABLE . $whereSql);
+        $countStmt->execute($params);
+        $total = (int)$countStmt->fetch()['total'];
+
+        // Calculate database OFFSET based on page number (page 2, limit 10 => offset 10)
         $offset = ($page - 1) * $limit;
 
-        // Fetch active campaigns only, sorted by newest first, with limit and offset
-        $stmt = $pdo->query('SELECT * FROM ' . self::TABLE . ' WHERE is_active = 1 ORDER BY created_at DESC LIMIT ' . $limit . ' OFFSET ' . $offset);
-        $campaigns = [];
+        // Fetch the requested page, newest first. LIMIT/OFFSET are integers so they are safe to inline.
+        $sql = 'SELECT * FROM ' . self::TABLE . $whereSql . ' ORDER BY created_at DESC LIMIT ' . (int)$limit . ' OFFSET ' . (int)$offset;
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
 
+        $campaigns = [];
         foreach ($stmt->fetchAll() as $row) {
             $campaigns[] = new Campaign($row);
         }
 
-        // Return data with pagination metadata for frontend to build page controls
+        // Return data with pagination metadata for the frontend to build page controls
         return [
             'data' => $campaigns,
             'pagination' => [
                 'page' => $page,
                 'limit' => $limit,
-                'total' => (int)$total
+                'total' => $total
             ]
         ];
     }
@@ -96,7 +116,7 @@ class CampaignRepository implements ICampaignRepository
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
             'UPDATE ' . self::TABLE . '
-             SET title = ?, description = ?, goal_amount = ?, current_amount = ?, image_url = ?
+             SET title = ?, description = ?, goal_amount = ?, current_amount = ?, image_url = ?, is_active = ?
              WHERE id = ?'
         );
 
@@ -106,6 +126,7 @@ class CampaignRepository implements ICampaignRepository
             $campaign->goal_amount,
             $campaign->current_amount,
             $campaign->image_url,
+            (int)$campaign->is_active,
             $campaign->id,
         ]);
     }

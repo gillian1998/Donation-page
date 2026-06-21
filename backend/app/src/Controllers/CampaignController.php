@@ -27,7 +27,16 @@ class CampaignController extends Controller
             $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
             $limit = isset($_GET['limit']) ? max(1, min(100, (int)$_GET['limit'])) : 10;
 
-            $result = $this->campaignService->getAllPaginated($page, $limit);
+            // Optional search filter (matches title/description)
+            $search = isset($_GET['search']) ? trim($_GET['search']) : null;
+
+            // Only admins may include inactive campaigns; the public always sees active only
+            $includeInactive = false;
+            if (isset($_GET['include_inactive']) && $_GET['include_inactive'] === 'true') {
+                $includeInactive = $this->authService->isAdmin();
+            }
+
+            $result = $this->campaignService->getAllPaginated($page, $limit, $includeInactive, $search);
             return $this->sendSuccessResponse($result);
         } catch (\Exception $e) {
             return $this->sendErrorResponse('Failed to fetch campaigns', 500);
