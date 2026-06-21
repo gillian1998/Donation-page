@@ -130,7 +130,7 @@ A short substantiation of how the application addresses each rubric, with pointe
 - **Authentication** — **JWT** issued on login and sent via an axios interceptor; two roles enforced in the backend (`requireAdmin()` / `isAdmin()` in `Services/AuthService.php`).
 - **Backend architecture** — MVC layering (Controller → Service → Repository → Model) against interfaces, **FastRoute**, PSR-4 namespaces + Composer autoloading, on Docker.
 
-> Scope: donations are recorded but not charged — a full version would integrate the Mollie payment API (the `donations` table already has a `mollie_payment_id` field).
+> Scope: donations are recorded but not charged, in finiahed version it  would integrate the Mollie payment API (the `donations` table already has a `mollie_payment_id` field).
 
 ---
 
