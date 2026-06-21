@@ -151,7 +151,8 @@ onMounted(async () => {
 
 const progressPercent = computed(() => {
   if (!campaign.value?.goal_amount) return 0
-  return Math.min((campaign.value.current_amount / campaign.value.goal_amount) * 100, 100)
+  const pct = Math.min((campaign.value.current_amount / campaign.value.goal_amount) * 100, 100)
+  return Math.round(pct)
 })
 
 const submitDonation = async () => {

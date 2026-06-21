@@ -154,7 +154,8 @@ watch(searchQuery, (q) => {
 // Calculate percentage for the progress bar, capped at 100%
 const progressPercent = (campaign) => {
   if (!campaign.goal_amount) return 0
-  return Math.min((campaign.current_amount / campaign.goal_amount) * 100, 100)
+  const pct = Math.min((campaign.current_amount / campaign.goal_amount) * 100, 100)
+  return Math.round(pct)
 }
 
 // Filter campaigns by search query
