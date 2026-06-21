@@ -7,6 +7,13 @@
       <!-- Tab Navigation -->
       <div class="flex gap-4 mb-8 border-b border-gray-200">
         <button
+          @click="activeTab = 'stats'"
+          :class="{ 'border-b-2 border-blue-600 text-blue-600': activeTab === 'stats' }"
+          class="px-6 py-3 font-medium text-gray-600 hover:text-blue-600 transition"
+        >
+          📊 Overview
+        </button>
+        <button
           @click="activeTab = 'campaigns'"
           :class="{ 'border-b-2 border-blue-600 text-blue-600': activeTab === 'campaigns' }"
           class="px-6 py-3 font-medium text-gray-600 hover:text-blue-600 transition"
@@ -20,6 +27,76 @@
         >
           Manage Donations
         </button>
+      </div>
+
+      <!-- ========== STATS TAB ========== -->
+      <div v-if="activeTab === 'stats'" class="space-y-6">
+        <!-- Key Metrics -->
+        <div class="grid grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl shadow p-6">
+            <p class="text-gray-500 text-sm">Total Raised</p>
+            <p class="text-4xl font-bold text-green-600">€{{ stats.totalRaised }}</p>
+          </div>
+          <div class="bg-white rounded-xl shadow p-6">
+            <p class="text-gray-500 text-sm">Total Goal</p>
+            <p class="text-4xl font-bold text-blue-600">€{{ stats.totalGoal }}</p>
+          </div>
+          <div class="bg-white rounded-xl shadow p-6">
+            <p class="text-gray-500 text-sm">Active Campaigns</p>
+            <p class="text-4xl font-bold text-purple-600">{{ stats.activeCampaigns }}</p>
+          </div>
+          <div class="bg-white rounded-xl shadow p-6">
+            <p class="text-gray-500 text-sm">Total Donors</p>
+            <p class="text-4xl font-bold text-orange-600">{{ stats.totalDonors }}</p>
+          </div>
+        </div>
+
+        <!-- Top Campaigns -->
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-2xl font-bold text-gray-800 mb-4">Top 5 Campaigns</h3>
+          <div v-if="stats.topCampaigns.length === 0" class="text-gray-500">No campaigns yet</div>
+          <table v-else class="w-full text-left text-sm">
+            <thead class="bg-gray-100 border-b border-gray-200">
+              <tr>
+                <th class="px-4 py-3 font-semibold text-gray-700">Campaign</th>
+                <th class="px-4 py-3 font-semibold text-gray-700">Raised</th>
+                <th class="px-4 py-3 font-semibold text-gray-700">Goal</th>
+                <th class="px-4 py-3 font-semibold text-gray-700">Progress</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="campaign in stats.topCampaigns" :key="campaign.id" class="border-b border-gray-200 hover:bg-gray-50">
+                <td class="px-4 py-3 font-medium text-gray-800">{{ campaign.title }}</td>
+                <td class="px-4 py-3 font-semibold text-green-600">€{{ campaign.current_amount }}</td>
+                <td class="px-4 py-3 text-gray-600">€{{ campaign.goal_amount }}</td>
+                <td class="px-4 py-3">
+                  <div class="w-32 bg-gray-200 rounded-full h-2">
+                    <div
+                      class="bg-green-500 h-2 rounded-full"
+                      :style="{ width: Math.min((campaign.current_amount / campaign.goal_amount) * 100, 100) + '%' }"
+                    ></div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Recent Donations -->
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-2xl font-bold text-gray-800 mb-4">Recent Donations</h3>
+          <div v-if="stats.recentDonations.length === 0" class="text-gray-500">No donations yet</div>
+          <ul v-else class="space-y-3">
+            <li v-for="donation in stats.recentDonations" :key="donation.id"
+              class="flex justify-between items-center pb-3 border-b border-gray-100 last:border-0">
+              <div>
+                <p class="font-medium text-gray-800">{{ donation.donor_name }}</p>
+                <p class="text-sm text-gray-500">{{ formatDate(donation.created_at) }}</p>
+              </div>
+              <span class="text-green-600 font-bold">€{{ donation.amount }}</span>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <!-- ========== CAMPAIGNS TAB ========== -->
@@ -219,6 +296,7 @@
               <textarea
                 v-model="campaignForm.description"
                 rows="3"
+                autocomplete="off"
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Campaign description"
               ></textarea>
@@ -262,7 +340,7 @@
               <p class="text-xs text-gray-500 mt-1">Optional: Paste a URL to an image</p>
             </div>
 
-            <div>
+            <div v-if="isEditingCampaign">
               <label class="flex items-center gap-2 cursor-pointer">
                 <input
                   v-model="campaignForm.is_active"
@@ -271,6 +349,10 @@
                 />
                 <span class="text-sm text-gray-700">Active Campaign</span>
               </label>
+              <p class="text-xs text-gray-500 mt-1">Uncheck to hide this campaign from public view</p>
+            </div>
+            <div v-else class="bg-blue-50 border border-blue-200 text-blue-700 px-3 py-2 rounded-lg text-sm">
+              ✓ New campaigns start as active
             </div>
 
             <div v-if="campaignFormError" class="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">
@@ -305,11 +387,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import axios from '../utils/axios.js'
 
 // Tab state
-const activeTab = ref('campaigns')
+const activeTab = ref('stats')
 
 // Campaigns
 const campaigns = ref([])
@@ -339,11 +421,34 @@ const totalDonationPages = ref(1)
 const donationsPerPage = 10
 const donationFilterCampaignId = ref('')
 
+// Stats
+const allDonations = ref([])
+const stats = computed(() => {
+  const totalRaised = campaigns.value.reduce((sum, c) => sum + parseFloat(c.current_amount || 0), 0).toFixed(2)
+  const totalGoal = campaigns.value.reduce((sum, c) => sum + parseFloat(c.goal_amount || 0), 0).toFixed(2)
+  const activeCampaigns = campaigns.value.filter(c => c.is_active).length
+  const totalDonors = new Set(allDonations.value.map(d => d.donor_email)).size
+  const topCampaigns = [...campaigns.value].sort((a, b) => b.current_amount - a.current_amount).slice(0, 5)
+  const recentDonations = [...allDonations.value].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5)
+
+  return { totalRaised, totalGoal, activeCampaigns, totalDonors, topCampaigns, recentDonations }
+})
+
 // Load campaigns on mount
 onMounted(async () => {
   await loadCampaigns()
   await loadDonations()
+  await loadAllDonationsForStats()
 })
+
+const loadAllDonationsForStats = async () => {
+  try {
+    const response = await axios.get('/donations?limit=500')
+    allDonations.value = response.data.data || response.data.donations || []
+  } catch (error) {
+    console.error('Failed to load donations for stats', error)
+  }
+}
 
 // ========== CAMPAIGNS FUNCTIONS ==========
 
@@ -351,8 +456,9 @@ const loadCampaigns = async () => {
   loadingCampaigns.value = true
   campaignError.value = ''
   try {
-    const response = await axios.get('/campaigns')
-    campaigns.value = response.data.campaigns || []
+    const response = await axios.get('/campaigns?page=1&limit=100')
+    // Handle both old and new response formats
+    campaigns.value = response.data.data || response.data.campaigns || []
   } catch (error) {
     campaignError.value = 'Failed to load campaigns'
     console.error(error)
@@ -451,11 +557,18 @@ const loadDonations = async () => {
     }
 
     const response = await axios.get('/donations', { params })
-    donations.value = response.data.donations || []
 
-    // Calculate pagination
-    const total = response.data.total || donations.value.length
-    totalDonationPages.value = Math.ceil(total / donationsPerPage)
+    // Handle both old and new response formats
+    if (response.data.data && response.data.pagination) {
+      // New paginated format
+      donations.value = response.data.data || []
+      totalDonationPages.value = Math.ceil(response.data.pagination.total / donationsPerPage)
+    } else {
+      // Old format (fallback)
+      donations.value = response.data.donations || []
+      const total = response.data.total || donations.value.length
+      totalDonationPages.value = Math.ceil(total / donationsPerPage)
+    }
   } catch (error) {
     donationError.value = 'Failed to load donations'
     console.error(error)

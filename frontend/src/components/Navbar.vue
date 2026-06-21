@@ -4,7 +4,7 @@
 
       <!-- Logo -->
       <router-link to="/" class="text-xl font-bold text-gray-800 hover:text-blue-600">
-        💛 DonateForMe
+        💛 Donation Page
       </router-link>
 
       <div class="flex items-center gap-6">

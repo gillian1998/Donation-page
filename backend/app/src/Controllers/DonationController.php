@@ -25,17 +25,14 @@ class DonationController extends Controller
         $this->authService->requireAdmin();
 
         try {
+            // Get pagination parameters
+            $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+            $limit = isset($_GET['limit']) ? max(1, min(100, (int)$_GET['limit'])) : 10;
             $campaignId = $_GET['campaign_id'] ?? null;
 
-            if ($campaignId) {
-                // Filter by campaign if specified
-                $donations = $this->donationService->getByCampaignId((int)$campaignId);
-            } else {
-                // Return all donations if no filter
-                $donations = $this->donationService->getAll();
-            }
-
-            return $this->sendSuccessResponse(['donations' => $donations]);
+            // Get paginated results with optional campaign filter
+            $result = $this->donationService->getAllPaginated($page, $limit, $campaignId ? (int)$campaignId : null);
+            return $this->sendSuccessResponse($result);
         } catch (\Exception $e) {
             return $this->sendErrorResponse('Failed to fetch donations', 500);
         }

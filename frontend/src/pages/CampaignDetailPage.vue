@@ -46,17 +46,20 @@
         <div class="bg-white rounded-xl shadow-md p-6 mt-6">
           <h2 class="text-lg font-semibold text-gray-800 mb-4">Make a donation</h2>
           <form @submit.prevent="submitDonation" class="space-y-4">
-            <div>
+            <div v-if="!isLoggedIn">
               <label class="block text-sm font-medium text-gray-700 mb-1">Your name</label>
               <input v-model="form.donor_name" type="text" required
                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Jane Doe" />
             </div>
-            <div>
+            <div v-if="!isLoggedIn">
               <label class="block text-sm font-medium text-gray-700 mb-1">Your email</label>
               <input v-model="form.donor_email" type="email" required
                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="jane@example.com" />
+            </div>
+            <div v-else class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-md text-sm">
+              ✓ Donating as <strong>{{ userEmail }}</strong>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Amount (€)</label>
@@ -103,10 +106,12 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { useAuthStore } from '../stores/auth.js'
 import axios from '../utils/axios.js'
 
 const route = useRoute()
 const campaignId = route.params.id
+const authStore = useAuthStore()
 
 const campaign = ref(null)
 const donations = ref([])
@@ -118,6 +123,9 @@ const submitting = ref(false)
 const formError = ref('')
 const formSuccess = ref('')
 
+const isLoggedIn = computed(() => authStore.isLoggedIn)
+const userEmail = computed(() => authStore.user?.email || '')
+
 onMounted(async () => {
   try {
     const [campaignRes, donationsRes] = await Promise.all([
@@ -126,6 +134,12 @@ onMounted(async () => {
     ])
     campaign.value = campaignRes.data
     donations.value = donationsRes.data.donations
+
+    // Pre-fill form if user is logged in
+    if (isLoggedIn.value && authStore.user) {
+      form.value.donor_email = authStore.user.email
+      form.value.donor_name = authStore.user.email.split('@')[0] // Use email prefix as placeholder
+    }
   } catch (err) {
     error.value = 'Failed to load campaign.'
   } finally {
@@ -145,6 +159,11 @@ const submitDonation = async () => {
   try {
     const response = await axios.post(`/campaigns/${campaignId}/donations`, form.value)
     donations.value.unshift(response.data) // add to top of list
+
+    // Reload campaign to update current_amount
+    const campaignRes = await axios.get(`/campaigns/${campaignId}`)
+    campaign.value = campaignRes.data
+
     formSuccess.value = 'Thank you for your donation!'
     form.value = { donor_name: '', donor_email: '', amount: '', message: '' }
   } catch (err) {

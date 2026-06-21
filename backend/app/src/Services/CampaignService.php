@@ -23,6 +23,11 @@ class CampaignService implements ICampaignService
         return $this->repository->getAll();
     }
 
+    public function getAllPaginated(int $page = 1, int $limit = 10): array
+    {
+        return $this->repository->getAllPaginated($page, $limit);
+    }
+
     public function getById(int $id): ?Campaign
     {
         return $this->repository->getById($id);

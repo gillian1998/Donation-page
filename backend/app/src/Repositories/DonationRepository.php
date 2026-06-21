@@ -71,6 +71,49 @@ class DonationRepository implements IDonationRepository
         return $donations;
     }
 
+    /**
+     * Get paginated donations
+     */
+    public function getAllPaginated(int $page = 1, int $limit = 10, ?int $campaignId = null): array
+    {
+        $pdo = Database::connect();
+
+        // Build query
+        $whereClause = '';
+        $params = [];
+        if ($campaignId !== null) {
+            $whereClause = 'WHERE campaign_id = ?';
+            $params[] = $campaignId;
+        }
+
+        // Get total count
+        $countStmt = $pdo->prepare('SELECT COUNT(*) as total FROM ' . self::TABLE . ' ' . $whereClause);
+        $countStmt->execute($params);
+        $total = $countStmt->fetch()['total'];
+
+        // Calculate offset
+        $offset = ($page - 1) * $limit;
+
+        // Get paginated results
+        $query = 'SELECT * FROM ' . self::TABLE . ' ' . $whereClause . ' ORDER BY created_at DESC LIMIT ' . $limit . ' OFFSET ' . $offset;
+        $stmt = $pdo->prepare($query);
+        $stmt->execute($params);
+        $donations = [];
+
+        foreach ($stmt->fetchAll() as $row) {
+            $donations[] = new Donation($row);
+        }
+
+        return [
+            'data' => $donations,
+            'pagination' => [
+                'page' => $page,
+                'limit' => $limit,
+                'total' => (int)$total
+            ]
+        ];
+    }
+
     public function create(Donation $donation): Donation
     {
         $pdo = Database::connect();

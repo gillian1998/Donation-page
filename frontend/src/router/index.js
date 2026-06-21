@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import LandingPage from '../pages/LandingPage.vue';
 import LoginPage from '../pages/LoginPage.vue';
+import RegisterPage from '../pages/RegisterPage.vue';
 import CampaignPage from '../pages/CampaignPage.vue'
 import CampaignDetailPage from '../pages/CampaignDetailPage.vue'
 import MyDonationsPage from '../pages/MyDonationsPage.vue'
@@ -13,13 +14,18 @@ import AdminPage from '../pages/AdminPage.vue'
 const routes = [
   {
     path: '/',
-    name: 'Landing',
-    component: LandingPage,
+    name: 'Home',
+    component: CampaignPage,
   },
   {
     path: '/login',
     name: 'Login',
     component: LoginPage,
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: RegisterPage,
   },{
   path: '/campaigns',
   name: 'Campaigns',

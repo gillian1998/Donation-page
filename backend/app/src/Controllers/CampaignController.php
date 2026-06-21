@@ -23,8 +23,12 @@ class CampaignController extends Controller
     public function getAll()
     {
         try {
-            $campaigns = $this->campaignService->getAll();
-            return $this->sendSuccessResponse(['campaigns' => $campaigns]);
+            // Get pagination parameters from query string
+            $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+            $limit = isset($_GET['limit']) ? max(1, min(100, (int)$_GET['limit'])) : 10;
+
+            $result = $this->campaignService->getAllPaginated($page, $limit);
+            return $this->sendSuccessResponse($result);
         } catch (\Exception $e) {
             return $this->sendErrorResponse('Failed to fetch campaigns', 500);
         }
@@ -62,7 +66,8 @@ class CampaignController extends Controller
 
             return $this->sendSuccessResponse($created, 201);
         } catch (\Exception $e) {
-            return $this->sendErrorResponse('Failed to create campaign', 500);
+            error_log('Campaign creation error: ' . $e->getMessage());
+            return $this->sendErrorResponse($e->getMessage(), 500);
         }
     }
 
@@ -84,6 +89,7 @@ class CampaignController extends Controller
             if (isset($data['description'])) $campaign->description = $data['description'];
             if (isset($data['goal_amount'])) $campaign->goal_amount = $data['goal_amount'];
             if (isset($data['current_amount'])) $campaign->current_amount = $data['current_amount'];
+            if (isset($data['image_url'])) $campaign->image_url = $data['image_url'];
             if (isset($data['is_active'])) $campaign->is_active = $data['is_active'];
 
             $success = $this->campaignService->update($campaign);

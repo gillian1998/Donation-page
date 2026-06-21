@@ -51,6 +51,13 @@
           {{ loading ? "Logging in..." : "Login" }}
         </button>
       </form>
+      <div class="mt-6 text-center text-sm text-gray-600">
+        Don't have an account?
+        <router-link to="/register" class="text-blue-600 hover:text-blue-800 underline">
+          Sign up here
+        </router-link>
+      </div>
+
       <div class="mt-4 text-center">
         <router-link
           to="/"

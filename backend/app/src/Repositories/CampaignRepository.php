@@ -25,6 +25,38 @@ class CampaignRepository implements ICampaignRepository
         return $campaigns;
     }
 
+    /**
+     * Get paginated campaigns (only active ones for public view)
+     */
+    public function getAllPaginated(int $page = 1, int $limit = 10): array
+    {
+        $pdo = Database::connect();
+
+        // Get total count (only active)
+        $countStmt = $pdo->query('SELECT COUNT(*) as total FROM ' . self::TABLE . ' WHERE is_active = 1');
+        $total = $countStmt->fetch()['total'];
+
+        // Calculate offset
+        $offset = ($page - 1) * $limit;
+
+        // Get paginated results (only active)
+        $stmt = $pdo->query('SELECT * FROM ' . self::TABLE . ' WHERE is_active = 1 ORDER BY created_at DESC LIMIT ' . $limit . ' OFFSET ' . $offset);
+        $campaigns = [];
+
+        foreach ($stmt->fetchAll() as $row) {
+            $campaigns[] = new Campaign($row);
+        }
+
+        return [
+            'data' => $campaigns,
+            'pagination' => [
+                'page' => $page,
+                'limit' => $limit,
+                'total' => (int)$total
+            ]
+        ];
+    }
+
     public function getById(int $id): ?Campaign
     {
         $pdo = Database::connect();
@@ -39,7 +71,7 @@ class CampaignRepository implements ICampaignRepository
     {
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
-            'INSERT INTO ' . self::TABLE . ' (title, description, goal_amount, current_amount, created_at, is_active) 
+            'INSERT INTO ' . self::TABLE . ' (title, description, goal_amount, current_amount, image_url, created_at)
              VALUES (?, ?, ?, ?, ?, ?)'
         );
 
@@ -48,8 +80,8 @@ class CampaignRepository implements ICampaignRepository
             $campaign->description,
             $campaign->goal_amount,
             $campaign->current_amount,
+            $campaign->image_url,
             $campaign->created_at->format('Y-m-d H:i:s'),
-            (int)$campaign->is_active,
         ]);
 
         $campaign->id = (int)$pdo->lastInsertId();
@@ -60,8 +92,8 @@ class CampaignRepository implements ICampaignRepository
     {
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
-            'UPDATE ' . self::TABLE . ' 
-             SET title = ?, description = ?, goal_amount = ?, current_amount = ?, is_active = ? 
+            'UPDATE ' . self::TABLE . '
+             SET title = ?, description = ?, goal_amount = ?, current_amount = ?, image_url = ?
              WHERE id = ?'
         );
 
@@ -70,7 +102,7 @@ class CampaignRepository implements ICampaignRepository
             $campaign->description,
             $campaign->goal_amount,
             $campaign->current_amount,
-            (int)$campaign->is_active,
+            $campaign->image_url,
             $campaign->id,
         ]);
     }
